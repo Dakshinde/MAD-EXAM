@@ -1,5 +1,5 @@
-const cacheName = 'v2';
-const assets = ['index.html', 'style.css', 'manifest.json', 'icon.svg'];
+const cacheName = 'v3';
+const assets = ['index.html', 'manifest.json', 'icon.svg'];
 
 self.addEventListener('install', (e) => {
     e.waitUntil(caches.open(cacheName).then(cache => cache.addAll(assets)));
