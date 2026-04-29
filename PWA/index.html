@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Exam PWA</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <main class="app">
+        <section class="hero">
+            <p class="eyebrow">Simple PWA</p>
+            <h1>Login, logout, and todo list</h1>
+            <p class="subtitle">A tiny offline-ready app for practice and exams.</p>
+        </section>
+
+        <section class="card auth-card">
+            <h2>Login</h2>
+            <div class="row">
+                <input id="nameInput" type="text" placeholder="Enter your name">
+                <button id="loginBtn">Login</button>
+            </div>
+            <p id="statusText" class="status">Not logged in</p>
+            <button id="logoutBtn" class="secondary hidden">Logout</button>
+        </section>
+
+        <section id="todoSection" class="card hidden">
+            <h2>Todo List</h2>
+            <div class="row">
+                <input id="todoInput" type="text" placeholder="Add a task">
+                <button id="addBtn">Add</button>
+            </div>
+            <ul id="todoList" class="todo-list"></ul>
+        </section>
+    </main>
+
+    <script>
+        const nameInput = document.getElementById('nameInput');
+        const loginBtn = document.getElementById('loginBtn');
+        const logoutBtn = document.getElementById('logoutBtn');
+        const statusText = document.getElementById('statusText');
+        const todoSection = document.getElementById('todoSection');
+        const todoInput = document.getElementById('todoInput');
+        const addBtn = document.getElementById('addBtn');
+        const todoList = document.getElementById('todoList');
+
+        const userKey = 'exam-pwa-user';
+        const todosKey = 'exam-pwa-todos';
+
+        function getUser() {
+            return localStorage.getItem(userKey) || '';
+        }
+
+        function getTodos() {
+            return JSON.parse(localStorage.getItem(todosKey) || '[]');
+        }
+
+        function saveTodos(todos) {
+            localStorage.setItem(todosKey, JSON.stringify(todos));
+        }
+
+        function renderTodos() {
+            const todos = getTodos();
+            todoList.innerHTML = '';
+            todos.forEach((todo, index) => {
+                const item = document.createElement('li');
+                const label = document.createElement('span');
+                const removeBtn = document.createElement('button');
+
+                label.textContent = todo;
+                removeBtn.textContent = 'x';
+                removeBtn.dataset.index = index;
+                removeBtn.className = 'delete-btn';
+
+                item.append(label, removeBtn);
+                todoList.appendChild(item);
+            });
+        }
+
+        function updateUI() {
+            const user = getUser();
+            const loggedIn = Boolean(user);
+            statusText.textContent = loggedIn ? `Logged in as ${user}` : 'Not logged in';
+            loginBtn.classList.toggle('hidden', loggedIn);
+            nameInput.classList.toggle('hidden', loggedIn);
+            logoutBtn.classList.toggle('hidden', !loggedIn);
+            todoSection.classList.toggle('hidden', !loggedIn);
+            if (loggedIn) {
+                renderTodos();
+            }
+        }
+
+        loginBtn.addEventListener('click', () => {
+            const name = nameInput.value.trim();
+            if (!name) return;
+            localStorage.setItem(userKey, name);
+            nameInput.value = '';
+            updateUI();
+        });
+
+        logoutBtn.addEventListener('click', () => {
+            localStorage.removeItem(userKey);
+            updateUI();
+        });
+
+        addBtn.addEventListener('click', () => {
+            const value = todoInput.value.trim();
+            if (!value) return;
+            const todos = getTodos();
+            todos.push(value);
+            saveTodos(todos);
+            todoInput.value = '';
+            renderTodos();
+        });
+
+        todoList.addEventListener('click', (event) => {
+            if (!event.target.classList.contains('delete-btn')) return;
+            const index = Number(event.target.dataset.index);
+            const todos = getTodos();
+            todos.splice(index, 1);
+            saveTodos(todos);
+            renderTodos();
+        });
+
+        todoInput.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter') addBtn.click();
+        });
+
+        nameInput.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter') loginBtn.click();
+        });
+
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('sw.js');
+        }
+
+        updateUI();
+    </script>
+</body>
+</html>

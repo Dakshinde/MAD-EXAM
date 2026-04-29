@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192" role="img" aria-label="PWA icon">
+  <rect width="192" height="192" rx="40" fill="#111827"/>
+  <circle cx="96" cy="74" r="30" fill="#f59e0b"/>
+  <path d="M56 124h80v18H56z" fill="#34d399"/>
+  <path d="M56 92h48v12H56z" fill="#e5e7eb"/>
+</svg>
